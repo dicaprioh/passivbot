@@ -8,7 +8,26 @@ import json
 import re
 import numpy as np
 import dateutil.parser
-import passivbot_rust as pbr
+# 러스트 모듈 임포트: 컴파일 모듈이 없으면 src/passivbot_rust.py 폴백 사용
+try:
+    import passivbot_rust as pbr
+except Exception:
+    try:
+        import importlib.util, os, sys
+        SRC_DIR = os.path.dirname(__file__)
+        if SRC_DIR not in sys.path:
+            sys.path.insert(0, SRC_DIR)
+        spec = importlib.util.spec_from_file_location(
+            "passivbot_rust", os.path.join(SRC_DIR, "passivbot_rust.py")
+        )
+        if spec and spec.loader:
+            _mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(_mod)
+            pbr = _mod  # type: ignore
+        else:
+            raise ImportError("Failed to load passivbot_rust fallback")
+    except Exception as e:
+        raise
 
 try:
     import pandas as pd
@@ -409,8 +428,8 @@ def sort_dict_keys(d):
 
 
 def filter_orders(
-    actual_orders: [dict],
-    ideal_orders: [dict],
+    actual_orders: list[dict],
+    ideal_orders: list[dict],
     keys: [str] = ("symbol", "side", "qty", "price"),
 ) -> ([dict], [dict]):
     # returns (orders_to_delete, orders_to_create)

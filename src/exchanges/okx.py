@@ -1,6 +1,24 @@
 from passivbot import Passivbot, logging
 from uuid import uuid4
-import passivbot_rust as pbr
+try:
+    import passivbot_rust as pbr
+except Exception:
+    try:
+        import importlib.util, os, sys
+        SRC_DIR = os.path.dirname(os.path.dirname(__file__))
+        if SRC_DIR not in sys.path:
+            sys.path.insert(0, SRC_DIR)
+        spec = importlib.util.spec_from_file_location(
+            "passivbot_rust", os.path.join(SRC_DIR, "passivbot_rust.py")
+        )
+        if spec and spec.loader:
+            _mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(_mod)
+            pbr = _mod  # type: ignore
+        else:
+            raise ImportError("Failed to load passivbot_rust fallback")
+    except Exception:
+        raise
 import ccxt.pro as ccxt_pro
 import ccxt.async_support as ccxt_async
 
