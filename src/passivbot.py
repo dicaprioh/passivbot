@@ -49,19 +49,7 @@ from utils import (
     format_approved_ignored_coins,
     filter_markets,
 )
-try:
-    from prettytable import PrettyTable
-except Exception:
-    # fallback to local shim if installed package not found
-    import importlib.util, os
-    candidate_pt = os.path.join(os.path.dirname(__file__), "prettytable.py")
-    if os.path.exists(candidate_pt):
-        spec = importlib.util.spec_from_file_location("prettytable", candidate_pt)
-        _pt = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(_pt)
-        PrettyTable = getattr(_pt, "PrettyTable")
-    else:
-        raise
+from prettytable import PrettyTable
 from uuid import uuid4
 from copy import deepcopy
 from collections import defaultdict
@@ -561,7 +549,7 @@ class Passivbot:
         if self.debug_mode:
             return to_cancel, to_create
 
-    async def execute_orders_parent(self, orders: list[dict]) -> list[dict]:
+    async def execute_orders_parent(self, orders: [dict]) -> [dict]:
         orders = orders[: self.config["live"]["max_n_creations_per_batch"]]
         for order in orders:
             self.add_to_recent_order_executions(order)
@@ -597,7 +585,7 @@ class Passivbot:
                 self.add_new_order(elm, source="POST")
         return to_return
 
-    async def execute_cancellations_parent(self, orders: list[dict]) -> list[dict]:
+    async def execute_cancellations_parent(self, orders: [dict]) -> [dict]:
         if len(orders) > self.config["live"]["max_n_cancellations_per_batch"]:
             # prioritize cancelling reduce-only orders
             try:
@@ -1418,26 +1406,28 @@ class Passivbot:
             except:
                 upnl = 0.0
 
-            table.add_row([
-                action + " ",
-                symbol + " ",
-                pside + " ",
-                round_dynamic(old["size"], rd),
-                " @ ",
-                round_dynamic(old["price"], rd),
-                " -> ",
-                round_dynamic(new["size"], rd),
-                " @ ",
-                round_dynamic(new["price"], rd),
-                " WE: ",
-                pbr.round_dynamic(wallet_exposure, 3),
-                " WE ratio: ",
-                round(WE_ratio, 3),
-                " PA dist: ",
-                round(pprice_diff, 4),
-                " upnl: ",
-                pbr.round_dynamic(upnl, 3),
-            ])
+            table.add_row(
+                [
+                    action + " ",
+                    symbol + " ",
+                    pside + " ",
+                    round_dynamic(old["size"], rd),
+                    " @ ",
+                    round_dynamic(old["price"], rd),
+                    " -> ",
+                    round_dynamic(new["size"], rd),
+                    " @ ",
+                    round_dynamic(new["price"], rd),
+                    " WE: ",
+                    pbr.round_dynamic(wallet_exposure, 3),
+                    " WE ratio: ",
+                    round(WE_ratio, 3),
+                    " PA dist: ",
+                    round(pprice_diff, 4),
+                    " upnl: ",
+                    pbr.round_dynamic(upnl, 3),
+                ]
+            )
 
         # Print aligned table
         for line in table.get_string().splitlines():
@@ -1458,7 +1448,6 @@ class Passivbot:
             self.log_position_changes(fetched_positions_old, self.fetched_positions)
         except Exception as e:
             logging.error(f"error logging position changes {e}")
-
         positions_new = {
             sym: {
                 "long": {"size": 0.0, "price": 0.0},
@@ -1466,7 +1455,6 @@ class Passivbot:
             }
             for sym in set(list(self.positions) + list(self.active_symbols))
         }
-
         for elm in positions_list_new:
             symbol, pside, pprice = elm["symbol"], elm["position_side"], elm["price"]
             psize = abs(elm["size"]) * (-1.0 if elm["position_side"] == "short" else 1.0)
@@ -1481,22 +1469,17 @@ class Passivbot:
         try:
             import json
             import os
-
             status_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "api", "status.json")
-            status_obj = {}
-            if os.path.exists(status_path):
-                try:
-                    with open(status_path, "r", encoding="utf-8") as f:
-                        status_obj = json.load(f)
-                except Exception:
-                    status_obj = {}
-
+            try:
+                with open(status_path, "r", encoding="utf-8") as f:
+                    status_obj = json.load(f)
+            except Exception:
+                status_obj = {}
             status_obj.update({
                 "balance": getattr(self, "balance", {}),
                 "positions": self.positions,
                 "orders": getattr(self, "open_orders", {}),
             })
-
             with open(status_path, "w", encoding="utf-8") as f:
                 json.dump(status_obj, f, ensure_ascii=False, indent=2)
         except Exception as e:
@@ -1725,7 +1708,7 @@ class Passivbot:
                 self.emas[pside][symbol].min() * (1.0 - ema_dist), self.price_steps[symbol]
             )
 
-    def calc_unstucking_close(self) -> tuple[float, float, str, int]:
+    def calc_unstucking_close(self) -> (float, float, str, int):
         if len(self.pnls) == 0:
             return "", (
                 0.0,
@@ -2291,7 +2274,7 @@ class Passivbot:
                 volumes[symbol] = 0.0
         return volumes
 
-    async def execute_multiple(self, orders: list[dict], type_: str):
+    async def execute_multiple(self, orders: [dict], type_: str):
         if not orders:
             return []
         executions = []
@@ -2573,7 +2556,7 @@ class Passivbot:
         executed = await self.cca.create_order(**params)
         return executed
 
-    async def execute_orders(self, orders: list[dict]) -> list[dict]:
+    async def execute_orders(self, orders: [dict]) -> [dict]:
         return await self.execute_multiple(orders, "execute_order")
 
     async def execute_cancellation(self, order: dict) -> dict:
@@ -2587,7 +2570,7 @@ class Passivbot:
             traceback.print_exc()
             return {}
 
-    async def execute_cancellations(self, orders: list[dict]) -> list[dict]:
+    async def execute_cancellations(self, orders: [dict]) -> [dict]:
         return await self.execute_multiple(orders, "execute_cancellation")
 
 

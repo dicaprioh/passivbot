@@ -130,7 +130,7 @@ class HyperliquidBot(Passivbot):
             traceback.print_exc()
             return False
 
-    async def fetch_positions(self) -> tuple[list[dict], float]:
+    async def fetch_positions(self) -> ([dict], float):
         info = None
         try:
             info = await self.cca.fetch_balance()
@@ -318,7 +318,7 @@ class HyperliquidBot(Passivbot):
             traceback.print_exc()
             return {}
 
-    async def execute_orders(self, orders: list[dict]) -> list[dict]:
+    async def execute_orders(self, orders: [dict]) -> [dict]:
         return await self.execute_multiple(orders, "execute_order")
 
     def did_create_order(self, executed) -> bool:
