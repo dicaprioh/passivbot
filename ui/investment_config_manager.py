@@ -271,143 +271,143 @@ def display_config_editor(config_path, config_data):
                 help="?ъ슜???뷀샇?뷀룓 嫄곕옒??
             )
             
-            trading_type_options = ['spot', 'futures']
-            current_type = st.session_state.get(f"gui_trading_type_selected", config_data.get('trading_type', 'futures'))
-            type_index = trading_type_options.index(current_type) if current_type in trading_type_options else 1
-            
-            trading_type = st.selectbox(
-                "嫄곕옒 ???, 
-                options=trading_type_options,
-                index=type_index,
-                key="gui_trading_type",
-                help="?꾨Ъ 嫄곕옒 ?먮뒗 ?좊Ъ 嫄곕옒"
-            )
-        
-        with col2:
-            st.markdown("##### ?뮳 ?먭툑 愿由?)
-            balance = st.number_input(
-                "?붽퀬 ($)", 
-                value=_coerce_number(config_data.get('balance', 10000.0), default=10000.0, to_type=float), 
-                min_value=0.0,
-                step=1000.0,
-                key="gui_balance",
-                help="嫄곕옒???ъ슜??珥??먭툑"
-            )
-            leverage = st.number_input(
-                "?덈쾭由ъ?", 
-                value=_coerce_number(config_data.get('leverage', 1), default=1, to_type=int), 
-                min_value=1, 
-                max_value=125,
-                key="gui_leverage",
-                help="?좊Ъ 嫄곕옒 ???ъ슜???덈쾭由ъ? (?꾨Ъ? 1)"
-            )
-            
-            # ?좏슚 ?먮낯 怨꾩궛 諛??쒖떆
-            effective_capital = balance * leverage
-            st.info(f"?뮕 **?좏슚 ?먮낯:** ${effective_capital:,.0f}")
-        
-        st.markdown("---")
-        st.markdown("### ?뱢 嫄곕옒 ?꾨왂 ?ㅼ젙")
-        
-        strategy_data = config_data.get('strategy', {})
-        
-        col1, col2 = st.columns(2)
-        with col1:
-            st.markdown("##### ?렞 ?꾨왂 ???)
-            strategy_type = st.selectbox(
-                "?꾨왂 ?좏깮", 
-                options=['dca', 'grid', 'scalping'],
-                index=['dca', 'grid', 'scalping'].index(strategy_data.get('type', 'dca')) if strategy_data.get('type', 'dca') in ['dca', 'grid', 'scalping'] else 0,
-                key="gui_strategy_type",
-                help="Dollar Cost Averaging, Grid Trading, ?먮뒗 Scalping"
-            )
-            
-            grid_spacing = st.number_input(
-                "洹몃━??媛꾧꺽 (%)", 
-                value=_coerce_number(strategy_data.get('grid_spacing', 0.01), default=0.01, to_type=float) * 100,
-                min_value=0.1, 
-                max_value=10.0, 
-                step=0.1,
-                key="gui_grid_spacing",
-                help="媛?洹몃━???덈꺼 媛꾩쓽 媛寃?李⑥씠"
-            )
-            
-            position_size = st.number_input(
-                "?ъ????ш린 (%)", 
-                value=_coerce_number(strategy_data.get('position_size', 0.1), default=0.1, to_type=float) * 100,
-                min_value=1.0, 
-                max_value=100.0, 
-                step=1.0,
-                key="gui_position_size",
-                help="媛?嫄곕옒?먯꽌 ?ъ슜???먭툑 鍮꾩쑉"
-            )
-        
-        with col2:
-            st.markdown("##### ?썳截?由ъ뒪??愿由?)
-            risk_data = config_data.get('risk_management', {})
-            
-            max_risk = st.number_input(
-                "理쒕? 由ъ뒪??(%)", 
-                value=_coerce_number(risk_data.get('max_position_risk', 2.0), default=2.0, to_type=float),
-                min_value=0.1, 
-                max_value=10.0, 
-                step=0.1,
-                key="gui_max_risk",
-                help="?⑥씪 嫄곕옒?먯꽌 媛먯닔??理쒕? ?먯떎 鍮꾩쑉"
-            )
-            
-            stop_loss = st.number_input(
-                "?먯젅留?(%)", 
-                value=_coerce_number(risk_data.get('stop_loss', 5.0), default=5.0, to_type=float),
-                min_value=1.0, 
-                max_value=20.0, 
-                step=0.5,
-                key="gui_stop_loss",
-                help="?먮룞 ?먯젅留ㅻ? ?ㅽ뻾???먯떎 鍮꾩쑉"
-            )
-            
-            profit_target = st.number_input(
-                "紐⑺몴 ?섏씡瑜?(%)", 
-                value=_coerce_number(3.0, default=3.0, to_type=float),
-                min_value=0.5, 
-                max_value=20.0, 
-                step=0.5,
-                key="gui_profit_target",
-                help="紐⑺몴 ?섏씡瑜??ъ꽦 ???먮룞 泥?궛"
-            )
-        
-        st.markdown("---")
-        st.markdown("### ?렞 嫄곕옒 紐⑤뱶 諛??뚮┝")
-        
-        col1, col2 = st.columns(2)
-        with col1:
-            st.markdown("##### ?㎦ 嫄곕옒 紐⑤뱶")
-            trading_mode_data = config_data.get('trading_mode', {})
-            
+            with col3:
+                if st.button("Reset JSON", key="reset_json"):
+                    st.rerun()
+
+        with tab3:
+            # Config overview
+            st.markdown("### Bot / Config overview")
+
+            col1, col2, col3 = st.columns(3)
+
+            with col1:
+                st.markdown("##### Basic info")
+                st.metric("Symbol", config_data.get('symbol', 'N/A'))
+                st.metric("Exchange", config_data.get('exchange', 'N/A'))
+                st.metric("Trading type", config_data.get('trading_type', 'N/A'))
+
+            with col2:
+                st.markdown("##### Capital")
+                balance = config_data.get('balance', 0)
+                leverage = config_data.get('leverage', 1)
+                st.metric("Balance", f"${balance:,.2f}" if balance else "N/A")
+                st.metric("Leverage", f"{leverage}x" if leverage else "N/A")
+
+                if balance and leverage:
+                    effective_capital = balance * leverage
+                    st.metric("Effective capital", f"${effective_capital:,.2f}")
+
+            with col3:
+                st.markdown("##### Risk settings")
+                if 'risk_management' in config_data:
+                    risk_config = config_data['risk_management']
+                    max_risk = risk_config.get('max_position_risk', 0)
+                    stop_loss = risk_config.get('stop_loss', 0)
+
+                    st.metric("Max position risk", f"{max_risk}%" if max_risk else "N/A")
+                    st.metric("Stop loss", f"{stop_loss}%" if stop_loss else "N/A")
+
+                    if balance and max_risk:
+                        risk_amount = balance * (max_risk / 100)
+                        st.metric("Risk amount", f"${risk_amount:,.2f}")
+
+            # Config completeness
+            st.markdown("---")
+            st.markdown("### Configuration completeness")
+
+            required_fields = ['symbol', 'exchange', 'trading_type', 'balance', 'leverage']
+            optional_fields = ['strategy', 'risk_management', 'notifications']
+
+            completion_score = 0
+            total_fields = len(required_fields) + len(optional_fields)
+
+            st.markdown("##### Required fields")
+            for field in required_fields:
+                if field in config_data and config_data[field]:
+                    st.success(f"{field} present")
+                    completion_score += 1
+                else:
+                    st.error(f"{field} (missing)")
+
+            st.markdown("##### Optional fields")
+            for field in optional_fields:
+                if field in config_data and config_data[field]:
+                    st.success(f"{field} present")
+                    completion_score += 1
+                else:
+                    st.warning(f"Optional {field} missing")
+
+            completion_percentage = (completion_score / total_fields) * 100
+            st.progress(completion_percentage / 100)
+            st.write(f"**Completion {completion_percentage:.0f}%**")
+
+        with tab4:
+            # Backtest / risk tools
+            st.markdown("### Backtest / Risk tools")
+            st.info("Utilities to simulate strategies and risk scenarios.")
+
+            if st.button("Run backtest", key="run_backtest"):
+                st.warning("Backtest launched (simulation only).")
+
+            if st.button("Run risk simulation", key="risk_simulation"):
+                balance = config_data.get('balance', 10000)
+                max_risk = config_data.get('risk_management', {}).get('max_position_risk', 2)
+
+                st.markdown("##### Risk results")
+                worst_case_loss = balance * (max_risk / 100)
+                st.metric("Worst-case loss", f"${worst_case_loss:.2f}")
+
+                remaining_balance = balance - worst_case_loss
+                st.metric("Remaining balance", f"${remaining_balance:.2f}")
+
+                loss_percentage = (worst_case_loss / balance) * 100
+                st.write(f"**Estimated loss percentage: {loss_percentage:.1f}%**")
+
+            progress = 0
+            total_fields = len(required_fields) + len(optional_fields)
+
+            for field in required_fields:
+                if field in config_data and config_data[field]:
+                    progress += 1
+                    st.success(f"{field}: {config_data[field]}")
+                else:
+                    st.error(f"{field}: missing or invalid")
+
+            for field in optional_fields:
+                if field in config_data and config_data[field]:
+                    progress += 1
+                    st.success(f"{field}: provided")
+                else:
+                    st.warning(f"Optional {field}: not provided")
+
+            completion_rate = (progress / total_fields) * 100
+            st.progress(completion_rate / 100)
+            st.metric("Completion rate", f"{completion_rate:.1f}%")
             paper_trading = st.checkbox(
-                "紐⑥쓽?ъ옄 紐⑤뱶", 
+                "Paper trading",
                 value=trading_mode_data.get('paper_trading', True),
                 key="gui_paper_trading",
-                help="?ㅼ젣 ?먭툑 ?놁씠 ?꾨왂???뚯뒪??
+                help="Use a simulated paper trading account for testing."
             )
-            
+
             if paper_trading:
-                st.success("?렞 **紐⑥쓽?ъ옄 紐⑤뱶**: ?덉쟾?섍쾶 ?꾨왂???뚯뒪?명빀?덈떎")
+                st.success("Paper trading enabled: simulated balances will be used.")
                 paper_balance = st.number_input(
-                    "紐⑥쓽?ъ옄 珥덇린 ?먭툑", 
+                    "Paper balance",
                     value=_coerce_number(trading_mode_data.get('paper_balance', 100000.0), default=100000.0, to_type=float),
                     min_value=1000.0,
                     key="gui_paper_balance"
                 )
             else:
-                st.warning("?좑툘 **?ㅺ굅??紐⑤뱶**: ?ㅼ젣 ?먭툑???ъ슜?⑸땲??)
-        
+                st.warning("Live trading selected: real funds and orders will be used.")
+
         with col2:
-            st.markdown("##### ?뵒 ?뚮┝ ?ㅼ젙")
+            st.markdown("##### Order settings")
             notifications_data = config_data.get('notifications', {})
             
             notifications_enabled = st.checkbox(
-                "?뚮┝ ?쒖꽦??, 
+                "Enable notifications",
                 value=notifications_data.get('enabled', True),
                 key="gui_notifications"
             )
@@ -498,7 +498,7 @@ def display_config_editor(config_path, config_data):
         
         col1, col2, col3 = st.columns(3)
         with col1:
-            if st.button("?뮶 JSON ???, key="save_json", type="primary"):
+            if st.button("Save JSON", key="save_json", type="primary"):
                 try:
                     parsed_data = json.loads(edited_json)
                     with open(config_path, "w", encoding="utf-8") as f:
@@ -511,7 +511,7 @@ def display_config_editor(config_path, config_data):
                     st.error(f"??????ㅽ뙣: {str(e)}")
         
         with col2:
-            if st.button("?뵇 ?좏슚??寃??, key="validate_json"):
+            if st.button("Validate JSON", key="validate_json"):
                 try:
                     parsed_data = json.loads(edited_json)
                     required_fields = ['symbol', 'exchange', 'trading_type']

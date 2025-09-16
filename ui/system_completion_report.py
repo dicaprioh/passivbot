@@ -533,12 +533,9 @@ def main():
     
     # ?꾨즺 硫붿떆吏
     st.markdown("---")
-    st.success("""
-    ?럦 **PassivBot ?쒖뒪??媛쒖꽑 ?꾨줈?앺듃媛 ?깃났?곸쑝濡??꾨즺?섏뿀?듬땲??**
-    
-    紐⑤뱺 ?붽뎄?ы빆??援ы쁽?섏뿀?쇰ŉ, ?쒖뒪?쒖? ?댁젣 ?덉쟾?섍퀬 ?⑥쑉?곸씤 嫄곕옒瑜??꾪븳 
-    ?꾨Ц媛湲??꾧뎄濡??낃렇?덉씠?쒕릺?덉뒿?덈떎.
-    """)
+    st.success(
+        "PassivBot system check complete. The monitoring and services report indicates the current system status and any recommended follow-up actions."
+    )
 
 if __name__ == "__main__":
     main()

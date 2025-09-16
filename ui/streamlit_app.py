@@ -48,7 +48,7 @@ with st.sidebar:
     
     # ?먮룞 ?덈줈怨좎묠 ?ㅼ젙
     st.subheader("?봽 ?먮룞 ?덈줈怨좎묠")
-    auto_refresh = st.checkbox("?먮룞 ?덈줈怨좎묠 ?쒖꽦??, value=st.session_state.auto_refresh, key="sidebar_auto_refresh")
+    auto_refresh = st.checkbox("?먮룞 ?덈줈怨좎묠 ?쒖꽦??", value=st.session_state.auto_refresh, key="sidebar_auto_refresh")
     _ri = st.session_state.get('refresh_interval', 5)
     _ri = _coerce_number(_ri, default=5, to_type=int)
     refresh_interval = st.slider("?덈줈怨좎묠 媛꾧꺽(珥?", min_value=1, max_value=30, value=_ri, key="sidebar_refresh_interval")
@@ -65,7 +65,7 @@ with st.sidebar:
     try:
         response = requests.get(f"{api_url}/status", timeout=2)
         if response.status_code == 200:
-            st.success("?윟 API ?쒕쾭 ?곌껐??)
+            st.success("?윟 API ?쒕쾭 ?곌껐??")
         else:
             st.error("?뵶 API ?쒕쾭 ?ㅻ쪟")
     except:
@@ -80,7 +80,7 @@ with st.sidebar:
     if st.button("?썞 湲닿툒 以묒?", type="primary", key="sidebar_emergency_stop"):
         try:
             resp = requests.post(f"{api_url}/stop")
-            st.success("湲닿툒 以묒? ?좏샇 ?꾩넚??)
+            st.success("湲닿툒 以묒? ?좏샇 ?꾩넚??")
         except:
             st.error("湲닿툒 以묒? ?ㅽ뙣")
 
@@ -89,7 +89,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(["?럾截?遊??쒖뼱", "?뱤 紐⑤땲?�
 
 with tab1:
     # ?꾨왂/怨꾩쥖 ?ㅼ젙 ?뚯씪 ?낅줈??諛??섏젙
-    st.header("?뱚 ?ㅼ젙 ?뚯씪 愿由?)
+    st.header("?뱚 ?ㅼ젙 ?뚯씪 愿由?")
     config_file = st.file_uploader("?ㅼ젙 ?뚯씪 ?낅줈??(?? myconfig.json)", type=["json"], key="config_file_uploader")
     if config_file:
         config_path = os.path.join("uploaded_config.json")
@@ -100,7 +100,7 @@ with tab1:
         with open(config_path, "r", encoding="utf-8") as f:
             config_data = json.load(f)
         edited = st.text_area("?ㅼ젙 ?뚯씪 ?댁슜 ?섏젙", value=json.dumps(config_data, indent=2), height=300, key="config_editor")
-        if st.button("?섏젙 ?댁슜 ???, key="config_save_button"):
+    if st.button("?섏젙 ?댁슜 ???", key="config_save_button"):
             with open(config_path, "w", encoding="utf-8") as f:
                 f.write(edited)
             st.success("?ㅼ젙 ?뚯씪???섏젙?섏뿀?듬땲??")
@@ -193,7 +193,7 @@ with tab2:
                     
                     with col1:
                         st.metric("?곹깭", status.get('status', 'Unknown'))
-                        st.metric("嫄곕옒??, status.get('exchange', 'N/A'))
+                        st.metric("嫄곕옒??", status.get('exchange', 'N/A'))
                         st.metric("?뚯뒪??紐⑤뱶", "??ON" if status.get('test_mode') else "??OFF")
                     
                     with col2:
@@ -204,7 +204,7 @@ with tab2:
                             st.metric("?붽퀬", str(balance))
                         
                         positions = status.get('positions', {})
-                        st.metric("?대┛ ?ъ???, len(positions))
+                        st.metric("Open positions", len(positions))
                         
                         orders = status.get('orders', {})
                         st.metric("?쒖꽦 二쇰Ц", len(orders))
@@ -212,9 +212,9 @@ with tab2:
                     with col3:
                         pid = status.get('pid', 'N/A')
                         st.metric("?꾨줈?몄뒪 ID", str(pid))
-                        st.metric("API ?ㅼ젙", "???꾨즺" if status.get('api_configured') else "??誘몄셿猷?)
+                        st.metric("API configured", "Yes" if status.get('api_configured') else "No")
                         running = status.get('bot_running', False)
-                        st.metric("遊??ㅽ뻾 ?곹깭", "?윟 ?ㅽ뻾 以? if running else "?뵶 以묒???)
+                        st.metric("Bot running", "Running" if running else "Stopped")
                     
                     # ?곸꽭 ?뺣낫 ?뱀뀡
                     if positions:
