@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 
 # Change to the project root directory
@@ -13,3 +13,4 @@ if os.path.join(project_root, "src") not in sys.path:
 
 print(f"Working directory set to: {os.getcwd()}")
 print(f"Python path: {sys.path}")
+

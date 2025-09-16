@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 from passivbot import Passivbot, logging
 from uuid import uuid4
 import ccxt.pro as ccxt_pro
@@ -520,3 +520,4 @@ class KucoinBot(Passivbot):
                 logging.error(f"{symbol} error {task_name} {res} {e}")
             if to_print:
                 logging.info(f"{symbol}: {to_print}")
+

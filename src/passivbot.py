@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import os
 
 # fix Crashes on Windows
@@ -22,22 +22,33 @@ import inspect
 try:
     import passivbot_rust as pbr
 except Exception as _e:
-    import importlib.util
-    # Prefer absolute repo path so subprocesses with different CWD still find the file
-    REPO_ROOT = os.path.dirname(os.path.dirname(__file__))
-    candidate = os.path.join(REPO_ROOT, "src", "passivbot_rust.py")
-    if os.path.exists(candidate):
-        spec = importlib.util.spec_from_file_location("passivbot_rust", candidate)
-        if spec and spec.loader:
-            _mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(_mod)
-            pbr = _mod  # type: ignore
+    try:
+        import importlib.util
+        # Prefer absolute repo path so subprocesses with different CWD still find the file
+        REPO_ROOT = os.path.dirname(os.path.dirname(__file__))
+        candidate = os.path.join(REPO_ROOT, "src", "passivbot_rust.py")
+        if os.path.exists(candidate):
+            spec = importlib.util.spec_from_file_location("passivbot_rust", candidate)
+            if spec and spec.loader:
+                _mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(_mod)
+                pbr = _mod  # type: ignore
+            else:
+                # if file exists but cannot be loaded, re-raise original import error
+                raise _e
         else:
-            # if file exists but cannot be loaded, re-raise original import error
+            # no fallback available
             raise _e
-    else:
-        # no fallback available
-        raise _e
+    except Exception:
+        # Last resort: try relative import from current directory
+        import sys
+        current_dir = os.path.dirname(__file__)
+        if current_dir not in sys.path:
+            sys.path.insert(0, current_dir)
+        try:
+            import passivbot_rust as pbr
+        except Exception:
+            raise _e
 import logging
 from utils import (
     load_markets,
@@ -49,11 +60,45 @@ from utils import (
     format_approved_ignored_coins,
     filter_markets,
 )
-from prettytable import PrettyTable
+try:
+    from prettytable import PrettyTable
+except Exception:
+    # fallback to local shim if installed package not found
+    try:
+        import importlib.util, os
+        candidate_pt = os.path.join(os.path.dirname(__file__), "prettytable.py")
+        if os.path.exists(candidate_pt):
+            spec = importlib.util.spec_from_file_location("prettytable", candidate_pt)
+            _pt = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(_pt)
+            PrettyTable = getattr(_pt, "PrettyTable")
+        else:
+            raise
+    except Exception:
+        # Last resort: try adding current directory to path
+        import sys
+        current_dir = os.path.dirname(__file__)
+        if current_dir not in sys.path:
+            sys.path.insert(0, current_dir)
+        try:
+            from prettytable import PrettyTable
+        except Exception:
+            # Create a minimal fallback class
+            class PrettyTable:
+                def __init__(self, *args, **kwargs):
+                    self.rows = []
+                def add_row(self, row):
+                    self.rows.append(row)
+                def get_string(self):
+                    return "\n".join(" | ".join(str(x) for x in row) for row in self.rows)
 from uuid import uuid4
 from copy import deepcopy
 from collections import defaultdict
-from sortedcontainers import SortedDict
+try:
+    from sortedcontainers import SortedDict
+except ImportError:
+    # Fallback to regular dict if sortedcontainers is not available
+    SortedDict = dict
 from config_utils import (
     load_config,
     add_arguments_recursively,
@@ -71,7 +116,7 @@ from procedures import (
     print_async_exception,
 )
 from utils import get_file_mod_utc
-# (중복 임포트 제거)
+# (以묐났 ?꾪룷???쒓굅)
 import re
 
 
@@ -287,6 +332,21 @@ class Passivbot:
             "short": "graceful_stop" if self.config["live"]["auto_gs"] else "manual",
         }
         self.create_ccxt_sessions()
+        # BOT_MODE ?섍꼍蹂?섏뿉 ?곕씪 paper 紐⑤뱶硫??쒕??덉씠???몄뀡?쇰줈 援먯껜
+        try:
+            mode = os.environ.get("BOT_MODE", "paper").lower()
+        except Exception:
+            mode = "paper"
+        if mode == "paper":
+            try:
+                from simulated_exchange import SimulatedSession
+
+                logging.info("BOT_MODE=paper -> ?쒕??덉씠???몄뀡?쇰줈 援먯껜?⑸땲??)
+                # ?쇰? 肄붾뱶?먯꽌 sync/async ?몄뀡??ccp/cca濡??ъ슜?섎?濡??????泥?
+                self.ccp = SimulatedSession()
+                self.cca = SimulatedSession()
+            except Exception as e:
+                logging.error(f"?쒕??덉씠???몄뀡 ?앹꽦 ?ㅽ뙣: {e}")
         self.debug_mode = False
         self.balance_threshold = 1.0  # don't create orders if balance is less than threshold
         self.hyst_rounding_balance_pct = 0.05
@@ -346,7 +406,7 @@ class Passivbot:
             if (s := self.coin_to_symbol(k))
         }
 
-    def config_get(self, path: [str], symbol=None):
+    def config_get(self, path: list[str], symbol=None):
         """
         Return value from self.coin_overrides if present,
         otherwise return value from self.config.
@@ -549,7 +609,7 @@ class Passivbot:
         if self.debug_mode:
             return to_cancel, to_create
 
-    async def execute_orders_parent(self, orders: [dict]) -> [dict]:
+    async def execute_orders_parent(self, orders: list[dict]) -> list[dict]:
         orders = orders[: self.config["live"]["max_n_creations_per_batch"]]
         for order in orders:
             self.add_to_recent_order_executions(order)
@@ -585,7 +645,7 @@ class Passivbot:
                 self.add_new_order(elm, source="POST")
         return to_return
 
-    async def execute_cancellations_parent(self, orders: [dict]) -> [dict]:
+    async def execute_cancellations_parent(self, orders: list[dict]) -> list[dict]:
         if len(orders) > self.config["live"]["max_n_cancellations_per_batch"]:
             # prioritize cancelling reduce-only orders
             try:
@@ -1406,28 +1466,26 @@ class Passivbot:
             except:
                 upnl = 0.0
 
-            table.add_row(
-                [
-                    action + " ",
-                    symbol + " ",
-                    pside + " ",
-                    round_dynamic(old["size"], rd),
-                    " @ ",
-                    round_dynamic(old["price"], rd),
-                    " -> ",
-                    round_dynamic(new["size"], rd),
-                    " @ ",
-                    round_dynamic(new["price"], rd),
-                    " WE: ",
-                    pbr.round_dynamic(wallet_exposure, 3),
-                    " WE ratio: ",
-                    round(WE_ratio, 3),
-                    " PA dist: ",
-                    round(pprice_diff, 4),
-                    " upnl: ",
-                    pbr.round_dynamic(upnl, 3),
-                ]
-            )
+            table.add_row([
+                action + " ",
+                symbol + " ",
+                pside + " ",
+                round_dynamic(old["size"], rd),
+                " @ ",
+                round_dynamic(old["price"], rd),
+                " -> ",
+                round_dynamic(new["size"], rd),
+                " @ ",
+                round_dynamic(new["price"], rd),
+                " WE: ",
+                pbr.round_dynamic(wallet_exposure, 3),
+                " WE ratio: ",
+                round(WE_ratio, 3),
+                " PA dist: ",
+                round(pprice_diff, 4),
+                " upnl: ",
+                pbr.round_dynamic(upnl, 3),
+            ])
 
         # Print aligned table
         for line in table.get_string().splitlines():
@@ -1448,6 +1506,7 @@ class Passivbot:
             self.log_position_changes(fetched_positions_old, self.fetched_positions)
         except Exception as e:
             logging.error(f"error logging position changes {e}")
+
         positions_new = {
             sym: {
                 "long": {"size": 0.0, "price": 0.0},
@@ -1455,6 +1514,7 @@ class Passivbot:
             }
             for sym in set(list(self.positions) + list(self.active_symbols))
         }
+
         for elm in positions_list_new:
             symbol, pside, pprice = elm["symbol"], elm["position_side"], elm["price"]
             psize = abs(elm["size"]) * (-1.0 if elm["position_side"] == "short" else 1.0)
@@ -1465,21 +1525,26 @@ class Passivbot:
                 }
             positions_new[symbol][pside] = {"size": psize, "price": pprice}
         self.positions = positions_new
-        # 상태 정보 파일 저장
+        # ?곹깭 ?뺣낫 ?뚯씪 ???
         try:
             import json
             import os
+
             status_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "api", "status.json")
-            try:
-                with open(status_path, "r", encoding="utf-8") as f:
-                    status_obj = json.load(f)
-            except Exception:
-                status_obj = {}
+            status_obj = {}
+            if os.path.exists(status_path):
+                try:
+                    with open(status_path, "r", encoding="utf-8") as f:
+                        status_obj = json.load(f)
+                except Exception:
+                    status_obj = {}
+
             status_obj.update({
                 "balance": getattr(self, "balance", {}),
                 "positions": self.positions,
                 "orders": getattr(self, "open_orders", {}),
             })
+
             with open(status_path, "w", encoding="utf-8") as f:
                 json.dump(status_obj, f, ensure_ascii=False, indent=2)
         except Exception as e:
@@ -1708,7 +1773,7 @@ class Passivbot:
                 self.emas[pside][symbol].min() * (1.0 - ema_dist), self.price_steps[symbol]
             )
 
-    def calc_unstucking_close(self) -> (float, float, str, int):
+    def calc_unstucking_close(self) -> tuple[float, float, str, int]:
         if len(self.pnls) == 0:
             return "", (
                 0.0,
@@ -2049,7 +2114,7 @@ class Passivbot:
             logging.error(f"error with {get_function_name()} for {symbol}: {e}")
             traceback.print_exc()
             return False
-            # 상태 정보 파일 저장
+            # ?곹깭 ?뺣낫 ?뚯씪 ???
             try:
                 import json
                 with open("status.json", "w", encoding="utf-8") as f:
@@ -2274,7 +2339,7 @@ class Passivbot:
                 volumes[symbol] = 0.0
         return volumes
 
-    async def execute_multiple(self, orders: [dict], type_: str):
+    async def execute_multiple(self, orders: list[dict], type_: str):
         if not orders:
             return []
         executions = []
@@ -2556,7 +2621,7 @@ class Passivbot:
         executed = await self.cca.create_order(**params)
         return executed
 
-    async def execute_orders(self, orders: [dict]) -> [dict]:
+    async def execute_orders(self, orders: list[dict]) -> list[dict]:
         return await self.execute_multiple(orders, "execute_order")
 
     async def execute_cancellation(self, order: dict) -> dict:
@@ -2570,7 +2635,7 @@ class Passivbot:
             traceback.print_exc()
             return {}
 
-    async def execute_cancellations(self, orders: [dict]) -> [dict]:
+    async def execute_cancellations(self, orders: list[dict]) -> list[dict]:
         return await self.execute_multiple(orders, "execute_cancellation")
 
 
@@ -2652,6 +2717,40 @@ async def main():
     while True:
 
         bot = setup_bot(config)
+        # 湲곕줉: ?꾨줈?몄뒪媛 ?쒖옉?섎㈃ repo 猷⑦듃??status.json??PID? 媛꾨떒???곹깭瑜??④퉩?덈떎.
+        try:
+            import json, os, tempfile
+
+            repo_root = os.path.dirname(os.path.dirname(__file__))
+            status_path = os.path.join(repo_root, "status.json")
+            status_obj = {}
+            if os.path.exists(status_path):
+                try:
+                    with open(status_path, "r", encoding="utf-8") as f:
+                        status_obj = json.load(f)
+                except Exception:
+                    status_obj = {}
+
+            status_obj.update({
+                "pid": os.getpid(),
+                "status": "starting",
+                "last_config": args.config_path if 'args' in locals() else None,
+            })
+
+            # atomic write: temp -> replace
+            fd, tmp = tempfile.mkstemp(prefix="status", suffix=".json", dir=repo_root)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    json.dump(status_obj, f, ensure_ascii=False, indent=2)
+                os.replace(tmp, status_path)
+            except Exception:
+                try:
+                    if os.path.exists(tmp):
+                        os.remove(tmp)
+                except Exception:
+                    pass
+        except Exception as e:
+            logging.error(f"error writing pid to status.json: {e}")
         try:
             await bot.start_bot()
         except Exception as e:
@@ -2685,3 +2784,4 @@ if __name__ == "__main__":
         asyncio.run(main())
     except KeyboardInterrupt:
         print("\nBot shutdown complete.")
+

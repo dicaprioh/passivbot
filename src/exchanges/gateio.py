@@ -1,4 +1,4 @@
-from passivbot import Passivbot, logging
+﻿from passivbot import Passivbot, logging
 from uuid import uuid4
 import ccxt.pro as ccxt_pro
 import ccxt.async_support as ccxt_async
@@ -321,3 +321,4 @@ class GateIOBot(Passivbot):
         # hyperliquid needs custom price rounding
         ideal_orders = super().calc_ideal_orders()
         return ideal_orders
+

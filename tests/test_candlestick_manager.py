@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import gzip
 import io
 import json
@@ -378,3 +378,4 @@ async def test_start_is_clamped_to_earliest_when_provided(tmp_path, dummy_ccxt, 
         with open(meta_path, "r", encoding="utf-8") as f:
             meta = json.load(f)
         assert int(meta["earliest_ts"]) == earliest
+

@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 from copy import deepcopy
 from typing import Any, Dict, Tuple, List, Union, Optional
@@ -68,7 +68,7 @@ def apply_allowed_modifications(src, modifications, allowed_overrides, return_fu
         modifications (dict): The requested changes.
         allowed_overrides (dict): Same shape as `modifications`, with True/False
                                   (or nested dicts) indicating what is allowed.
-        return_full (bool):  True  -> full, deep-copied result of src ⊕ allowed mods
+        return_full (bool):  True  -> full, deep-copied result of src ??allowed mods
                             False -> *diff* containing only allowed & changed fields.
 
     Returns:
@@ -85,8 +85,8 @@ def apply_allowed_modifications(src, modifications, allowed_overrides, return_fu
     def _apply_recursive(target_dict, mod_dict, allowed_dict, src_dict=None):
         """
         Recursively walk `mod_dict`:
-          • if allowed_dict[key] is True  – apply (or record) the value
-          • if it is a dict              – recurse
+          ??if allowed_dict[key] is True  ??apply (or record) the value
+          ??if it is a dict              ??recurse
         `src_dict` carries the corresponding subtree of the original `src`
         so we can compare values when building a *diff*.
         """
@@ -97,9 +97,9 @@ def apply_allowed_modifications(src, modifications, allowed_overrides, return_fu
 
             allowed_value = allowed_dict[key]
 
-            # ──────────────────────────────────────────────────────────
+            # ??????????????????????????????????????????????????????????
             # Nested-dict case
-            # ──────────────────────────────────────────────────────────
+            # ??????????????????????????????????????????????????????????
             if isinstance(allowed_value, dict) and isinstance(mod_value, dict):
                 # Decide whether it is worth recursing (any nested True?)
                 if not _has_allowed_values(allowed_value):
@@ -125,9 +125,9 @@ def apply_allowed_modifications(src, modifications, allowed_overrides, return_fu
                 if not return_full and not target_dict[key]:
                     target_dict.pop(key, None)
 
-            # ──────────────────────────────────────────────────────────
+            # ??????????????????????????????????????????????????????????
             # Scalar / non-dict case
-            # ──────────────────────────────────────────────────────────
+            # ??????????????????????????????????????????????????????????
             elif allowed_value is True:
                 if return_full:
                     # Always copy in full-mode
@@ -137,7 +137,7 @@ def apply_allowed_modifications(src, modifications, allowed_overrides, return_fu
                     src_val = src_dict.get(key) if src_dict else None
                     if src_val != mod_value:
                         target_dict[key] = deepcopy(mod_value)
-            # If allowed_value is False ⇒ skip
+            # If allowed_value is False ??skip
 
     def _has_allowed_values(allowed_subdict):
         """Return True if any nested value (recursively) is True"""
@@ -670,7 +670,7 @@ def add_missing_keys_recursively(src, dst, parent=None, verbose=True):
             add_missing_keys_recursively(src[k], dst[k], parent + [k], verbose)
         # --------------------------------------------------------------
         elif isinstance(src[k], dict):
-            # type clash: leave the user’s value untouched
+            # type clash: leave the user?셲 value untouched
             if verbose:
                 logging.info(
                     "Skipping template subtree %s (template is dict, config is %s)",
@@ -988,3 +988,4 @@ def get_template_live_config(passivbot_mode="v7"):
             "write_all_results": True,
         },
     }
+

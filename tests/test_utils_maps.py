@@ -1,4 +1,4 @@
-import os
+﻿import os
 import json
 import time
 import pytest
@@ -144,3 +144,4 @@ def test_symbol_to_coin_in_memory_reload_and_heuristics(tmp_path, monkeypatch):
     json.dump({"kSHIB/USDT:USDT": "SHIB"}, open(s2c_path, "w"))
     os.utime(s2c_path, None)
     assert utils.symbol_to_coin("kSHIB/USDT:USDT") == "SHIB"
+

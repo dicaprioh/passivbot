@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import os
 import json
 import hashlib
@@ -28,11 +28,11 @@ class ParetoStore:
         self.sig_digits = sig_digits
         self.flush_interval = flush_interval  # seconds
         os.makedirs(os.path.join(self.directory, "pareto"), exist_ok=True)
-        # --- in‑memory structures -----------------------------------------
+        # --- in?몀emory structures -----------------------------------------
         self._entries: dict[str, dict] = {}  # hash -> full entry
         self._objectives: dict[str, tuple] = {}  # hash -> objective vector
         self._front: list[str] = []  # list of hashes (Pareto set)
-        self._objective_lookup: dict[tuple, str] = {}  # objective vector ➜ hash
+        self._objective_lookup: dict[tuple, str] = {}  # objective vector ??hash
         # ------------------------------------------------------------------
         self.n_iters = 0
         self._last_flush_ts = time.time()
@@ -45,7 +45,7 @@ class ParetoStore:
 
     def add_entry(self, entry: dict) -> bool:
         """
-        Add a new entry, update Pareto front in‑memory.
+        Add a new entry, update Pareto front in?몀emory.
         Return True if the store actually changed.
         """
         self.n_iters += 1
@@ -54,19 +54,19 @@ class ParetoStore:
         rounded = round_floats(entry, self.sig_digits)
         h = calc_hash(rounded)
         with self._lock:
-            if h in self._entries:  # fast‑dedupe
+            if h in self._entries:  # fast?멶edupe
                 return False
 
             # objective vector = sorted w_i keys
             w_keys = sorted(k for k in rounded["analyses_combined"] if k.startswith("w_"))
             obj = tuple(rounded["analyses_combined"][k] for k in w_keys)
 
-            # ───────────── NEW: dedupe on the objective vector ──────────────
-            # identical after rounding  → nothing new to store or write
+            # ????????????? NEW: dedupe on the objective vector ??????????????
+            # identical after rounding  ??nothing new to store or write
             if obj in self._objective_lookup:
                 self._log.info(f"Dropping candidate whose obj score is already present: {obj}")
                 return False
-            # ────────────────────────────────────────────────────────────────
+            # ????????????????????????????????????????????????????????????????
 
             # discard if dominated by current front
             if any(dominates(self._objectives[idx], obj) for idx in self._front):
@@ -99,7 +99,7 @@ class ParetoStore:
             return [self._entries[h] for h in self._front]
 
     def flush_now(self) -> None:
-        """Force a write of the current in‑memory set to disk."""
+        """Force a write of the current in?몀emory set to disk."""
         with self._lock:
             self._write_all_to_disk()
             self._last_flush_ts = time.time()
@@ -113,16 +113,16 @@ class ParetoStore:
         """
         Flush the current Pareto front to disk.
 
-        * For every hash in ``self._front`` an up‑to‑date
+        * For every hash in ``self._front`` an up?몋o?멶ate
           ``"<dist>_<hash>.json"`` file is created if it does not already exist.
         * After writing, every ``*.json`` file whose hash is **not** in
           the front is removed.  The directory therefore mirrors the
-          in‑memory set 1‑to‑1.
+          in?몀emory set 1?몋o??.
         """
         if not self._front:
             return
 
-        # ── distance normalisation ------------------------------------------------
+        # ?? distance normalisation ------------------------------------------------
         obj_matrix = [self._objectives[h] for h in self._front]
         mins = [min(col) for col in zip(*obj_matrix)]
         maxs = [max(col) for col in zip(*obj_matrix)]
@@ -142,7 +142,7 @@ class ParetoStore:
                     json.dump(self._entries[h], f, separators=(",", ":"), indent=4)
                 os.replace(tmp, path)
 
-        # ── one‑pass purge of everything that is *not* in the front --------------
+        # ?? one?몆ass purge of everything that is *not* in the front --------------
         for fp in glob.glob(os.path.join(self.pareto_dir, "*.json")):
             if fp not in live_files:
                 try:
@@ -152,7 +152,7 @@ class ParetoStore:
 
     def _bootstrap_from_disk(self) -> None:
         """
-        Read existing *.json files once at start so we don’t lose old results
+        Read existing *.json files once at start so we don?셳 lose old results
         when the new optimizer run appends.
         """
         for fp in glob.glob(os.path.join(self.pareto_dir, "*.json")):
@@ -164,7 +164,7 @@ class ParetoStore:
                 print(f"bootstrap skip {fp}: {e}")
 
     def _log_front_state(self, *, added: int, removed: int) -> None:
-        """Emit a compact one‑liner with min / max / spread per objective."""
+        """Emit a compact one?멿iner with min / max / spread per objective."""
         objs = [self._objectives[idx] for idx in self._front]
 
         mins = [min(col) for col in zip(*objs)]
@@ -178,7 +178,7 @@ class ParetoStore:
 
         line = " | ".join(metrics)
         self._log.info(
-            f"Iter: {self.n_iters} | Pareto ↑ | +{added}/-{removed} | size:{len(self._front)} | {line}"
+            f"Iter: {self.n_iters} | Pareto ??| +{added}/-{removed} | size:{len(self._front)} | {line}"
         )
 
 
@@ -197,7 +197,7 @@ def compute_ideal(values_matrix, mode="min", weights=None, eps=1e-3, pct=10):
     if mode in ["u", "utopian"]:
         mins = values_matrix.min(axis=0)
         ranges = values_matrix.ptp(axis=0)
-        return mins - eps * ranges  # ε‑shift
+        return mins - eps * ranges  # 琯?몊hift
 
     if mode in ["p", "percentile"]:
         return np.percentile(values_matrix, pct, axis=0)
@@ -659,3 +659,4 @@ def shorten_str(s: str) -> str:
 
 if __name__ == "__main__":
     main()
+

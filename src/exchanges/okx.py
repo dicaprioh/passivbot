@@ -1,4 +1,4 @@
-from passivbot import Passivbot, logging
+﻿from passivbot import Passivbot, logging
 from uuid import uuid4
 try:
     import passivbot_rust as pbr
@@ -58,6 +58,20 @@ class OKXBot(Passivbot):
                 "password": self.user_info["passphrase"],
             }
         )
+        # if api-keys.json has "test": true, enable sandbox/testnet where supported
+        try:
+            if self.user_info.get("test"):
+                # many ccxt implementations provide set_sandbox_mode / set_sandbox
+                if hasattr(self.ccp, "set_sandbox_mode"):
+                    self.ccp.set_sandbox_mode(True)
+                elif hasattr(self.ccp, "set_sandbox"):
+                    self.ccp.set_sandbox(True)
+                elif "test" in self.ccp.urls:
+                    # attempt to switch to test urls if present
+                    self.ccp.urls["api"] = self.ccp.urls.get("test", self.ccp.urls.get("api"))
+        except Exception:
+            # sandbox mode is optional; continue without failing
+            logging.info("okx: sandbox/testnet mode not available for this ccxt build")
         self.ccp.options["defaultType"] = "swap"
         self.cca = getattr(ccxt_async, self.exchange)(
             {
@@ -66,6 +80,16 @@ class OKXBot(Passivbot):
                 "password": self.user_info["passphrase"],
             }
         )
+        try:
+            if self.user_info.get("test"):
+                if hasattr(self.cca, "set_sandbox_mode"):
+                    self.cca.set_sandbox_mode(True)
+                elif hasattr(self.cca, "set_sandbox"):
+                    self.cca.set_sandbox(True)
+                elif "test" in self.cca.urls:
+                    self.cca.urls["api"] = self.cca.urls.get("test", self.cca.urls.get("api"))
+        except Exception:
+            logging.info("okx async: sandbox/testnet mode not available for this ccxt build")
         self.cca.options["defaultType"] = "swap"
 
     def set_market_specific_settings(self):
@@ -333,3 +357,4 @@ class OKXBot(Passivbot):
     def format_custom_id_single(self, order_type_id: int) -> str:
         formatted = super().format_custom_id_single(order_type_id)
         return (self.broker_code + formatted)[: self.custom_id_max_length]
+

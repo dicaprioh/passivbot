@@ -1,4 +1,4 @@
-from setuptools import setup, find_packages
+﻿from setuptools import setup, find_packages
 from setuptools_rust import RustExtension
 
 
@@ -20,3 +20,4 @@ setup(
     include_package_data=True,
     zip_safe=False,
 )
+

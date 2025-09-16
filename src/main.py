@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import os
 import time
 import subprocess
@@ -154,3 +154,4 @@ if __name__ == "__main__":
     from passivbot import main
 
     asyncio.run(main())
+

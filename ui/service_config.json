@@ -1,0 +1,41 @@
+{
+  "services": {
+    "main_app": {
+      "name": "메인 애플리케이션",
+      "file": "ui/streamlit_app.py",
+      "command_template": "C:\\Users\\dicap\\anaconda3\\python.exe -m streamlit run {file} --server.port {port}",
+      "health_check": "/",
+      "auto_restart": true,
+      "dependencies": []
+    },
+    "investment_config": {
+      "name": "투자설정 관리자",
+      "file": "ui/investment_config_manager.py",
+      "command_template": "C:\\Users\\dicap\\anaconda3\\python.exe -m streamlit run {file} --server.port {port}",
+      "health_check": "/",
+      "auto_restart": true,
+      "dependencies": []
+    },
+    "system_settings": {
+      "name": "시스템 설정",
+      "file": "ui/simple_settings.py",
+      "command_template": "C:\\Users\\dicap\\anaconda3\\python.exe -m streamlit run {file} --server.port {port}",
+      "health_check": "/",
+      "auto_restart": true,
+      "dependencies": []
+    },
+    "symbol_manager": {
+      "name": "심볼 관리자",
+      "file": "ui/symbol_manager.py",
+      "command_template": "C:\\Users\\dicap\\anaconda3\\python.exe -m streamlit run {file} --server.port {port}",
+      "health_check": "/",
+      "auto_restart": true,
+      "dependencies": []
+    }
+  },
+  "global_settings": {
+    "health_check_interval": 30,
+    "max_restart_attempts": 3,
+    "restart_delay": 5
+  }
+}

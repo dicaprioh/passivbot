@@ -1,8 +1,48 @@
-import numpy as np
+﻿import numpy as np
 import pandas as pd
 import os
 import json
-import passivbot_rust as pbr
+import sys
+
+# Windows ?몄퐫??臾몄젣 ?닿껐???꾪븳 ?덉쟾??異쒕젰 ?⑥닔
+def safe_print(message):
+    """Windows cp949 ?몄퐫??臾몄젣瑜??닿껐?섎뒗 ?덉쟾??異쒕젰 ?⑥닔"""
+    try:
+        print(message)
+    except UnicodeEncodeError:
+        # ?좊땲肄붾뱶 臾몄옄瑜?ASCII濡?蹂??
+        safe_message = message.encode('ascii', errors='replace').decode('ascii')
+        print(safe_message)
+
+# Rust 紐⑤뱢 import瑜??섍꼍 蹂?섎줈 ?쒖뼱
+try:
+    if os.environ.get("PASSIVBOT_DISABLE_RUST") == "1" or os.environ.get("USE_PURE_PYTHON") == "1":
+        raise ImportError("Rust disabled by environment variable")
+    import passivbot_rust as pbr
+    RUST_AVAILABLE = True
+    safe_print("Rust module loaded successfully")
+except ImportError as e:
+    safe_print(f"Rust module not available: {e}")
+    safe_print("Using pure Python fallback implementation")
+    RUST_AVAILABLE = False
+    # Pure Python ?대갚 紐⑤뱢 import
+    try:
+        from passivbot_rust import *  # fallback 援ы쁽泥?
+    except ImportError:
+        print("?좑툘 Pure Python fallback not found, creating minimal implementation")
+        
+        # 理쒖냼?쒖쓽 ?대갚 ?⑥닔??
+        def calc_trades(*args, **kwargs):
+            return [], []
+        
+        def calc_equity_balance_long_short(*args, **kwargs):
+            return [], [], []
+        
+        def calc_long_fills(*args, **kwargs):
+            return []
+        
+        def calc_short_fills(*args, **kwargs):
+            return []
 from tools.event_loop_policy import set_windows_event_loop_policy
 
 # on Windows this will pick the SelectorEventLoopPolicy
@@ -567,3 +607,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+

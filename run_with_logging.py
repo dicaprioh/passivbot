@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Wrapper script to log all console outputs of another script to file.
 Usage: python3 run_with_logging.py <command> [args...]
@@ -12,6 +12,10 @@ import signal
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+try:
+    from src.log_manager import LogManager
+except Exception:
+    LogManager = None
 
 
 def sanitize_filename(text):
@@ -161,6 +165,11 @@ def main():
 
     print(f"Logging output to: {log_file_path}")
 
+    # If a central LogManager is available, instantiate it so other modules can use the centralized logger
+    if LogManager:
+        lm = LogManager(log_dir="logs")
+        print(f"Central log file: {lm.log_file}")
+
     # Run with logging
     try:
         with LoggingWrapper(command_args, log_file_path) as wrapper:
@@ -177,3 +186,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

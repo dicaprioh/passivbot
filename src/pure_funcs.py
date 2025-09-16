@@ -1,4 +1,4 @@
-import datetime
+﻿import datetime
 import pprint
 from collections import OrderedDict
 from hashlib import sha256
@@ -8,7 +8,7 @@ import json
 import re
 import numpy as np
 import dateutil.parser
-# 러스트 모듈 임포트: 컴파일 모듈이 없으면 src/passivbot_rust.py 폴백 사용
+# ?ъ뒪??紐⑤뱢 ?꾪룷?? 而댄뙆??紐⑤뱢???놁쑝硫?src/passivbot_rust.py ?대갚 ?ъ슜
 try:
     import passivbot_rust as pbr
 except Exception:
@@ -358,7 +358,7 @@ def candidate_to_live_config(candidate_: dict) -> dict:
 
 def unpack_config(d):
     new = {}
-    for k, v in flatten_dict(d, sep="£").items():
+    for k, v in flatten_dict(d, sep="짙").items():
         try:
             assert type(v) != str
             for _ in v:
@@ -397,8 +397,8 @@ def pack_config(d):
 
     new = {}
     for k, v in d.items():
-        if "£" in k:
-            k0, k1 = k.split("£")
+        if "짙" in k:
+            k0, k1 = k.split("짙")
             if k0 in new:
                 new[k0][k1] = v
             else:
@@ -2154,3 +2154,4 @@ def log_dict_changes(d1, d2, parent_key=""):
                 changes["removed"].append(f"{parent_key}{key}: {d1[key]}")
 
     return changes
+

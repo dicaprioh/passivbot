@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Fetch and print balance using ccxt for a given user.
 
@@ -146,3 +146,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

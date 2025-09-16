@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import contextlib
 import datetime as dt
 import gzip
@@ -609,3 +609,4 @@ class CandlestickManager:
     def _acquire_lock(self, path: pathlib.Path) -> "_AsyncFileLock":
         path.parent.mkdir(parents=True, exist_ok=True)
         return CandlestickManager._AsyncFileLock(path, self._local_lock)
+

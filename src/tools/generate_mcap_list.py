@@ -1,4 +1,4 @@
-import requests
+﻿import requests
 import json
 import argparse
 import sys
@@ -177,3 +177,4 @@ if __name__ == "__main__":
     print(f"Dumping output to {fname}")
     json.dump(market_caps, open(fname.replace(".json", "_full.json"), "w"))
     json.dump(list(market_caps), open(fname, "w"))
+

@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 import asyncio
 import datetime
 import gzip
@@ -264,7 +264,7 @@ def ensure_millis(df):
     # Identify finite, non-zero timestamps to base heuristics on
     finite_mask = np.isfinite(ts) & (ts != 0)
     if not finite_mask.any():
-        # All timestamps are zero or invalid — assume already in milliseconds
+        # All timestamps are zero or invalid ??assume already in milliseconds
         return df
 
     non_zero_ts = ts[finite_mask]
@@ -1794,3 +1794,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+

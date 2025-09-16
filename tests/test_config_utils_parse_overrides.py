@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 from copy import deepcopy
 import config_utils
 
@@ -38,3 +38,4 @@ def test_parse_overrides_renames_coins(monkeypatch):
     assert "btcusdt" not in res["coin_overrides"]
     assert "BTC/USDT" in res["coin_overrides"]
     assert res["coin_overrides"]["BTC/USDT"] == {"bot": {"long": {"entry_grid_spacing_pct": 0.05}}}
+

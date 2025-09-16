@@ -1,0 +1,20 @@
+{
+  "backtest_server": {
+    "pid": 36592,
+    "port": 8003,
+    "started_at": 1757664470.225771,
+    "status": "running"
+  },
+  "streamlit": {
+    "pid": 37124,
+    "port": 8504,
+    "started_at": 1757666071.3459907,
+    "status": "running"
+  },
+  "api_server": {
+    "pid": 25964,
+    "port": 8003,
+    "started_at": 1757666065.4589145,
+    "status": "running"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "deployment": {
+    "mode": "production",
+    "hide_terminal": true,
+    "auto_start_browser": true,
+    "log_level": "INFO"
+  },
+  "services": {
+    "main_app": {
+      "name": "PassivBot 메인 애플리케이션",
+      "description": "트레이딩 봇 모니터링 및 제어 인터페이스",
+      "port": 8501,
+      "startup_order": 1,
+      "auto_restart": true,
+      "health_check_url": "/"
+    },
+    "service_launcher": {
+      "name": "서비스 관리자",
+      "description": "모든 서비스의 상태 관리 및 제어",
+      "port": 8500,
+      "startup_order": 0,
+      "auto_restart": true,
+      "health_check_url": "/"
+    },
+    "investment_config": {
+      "name": "투자설정 관리자",
+      "description": "투자 포트폴리오 및 설정 관리",
+      "port": 8523,
+      "startup_order": 2,
+      "auto_restart": false,
+      "health_check_url": "/"
+    },
+    "system_settings": {
+      "name": "시스템 설정",
+      "description": "시스템 전반 설정 관리",
+      "port": 8522,
+      "startup_order": 3,
+      "auto_restart": false,
+      "health_check_url": "/"
+    },
+    "symbol_manager": {
+      "name": "심볼 관리자",
+      "description": "거래 심볼 및 즐겨찾기 관리",
+      "port": 8532,
+      "startup_order": 4,
+      "auto_restart": false,
+      "health_check_url": "/"
+    }
+  },
+  "monitoring": {
+    "health_check_interval": 30,
+    "restart_attempts": 3,
+    "restart_delay": 5,
+    "log_retention_days": 7
+  },
+  "ui": {
+    "default_page": "http://localhost:8501",
+    "theme": "dark",
+    "auto_refresh": true,
+    "refresh_interval": 10
+  }
+}

@@ -381,3 +381,5 @@ Cargo.lock
 /api-keys.json
 /caches
 /optimize_results
+# Security files
+.security/

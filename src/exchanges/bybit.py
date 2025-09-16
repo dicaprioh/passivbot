@@ -1,4 +1,4 @@
-from passivbot import Passivbot, logging
+﻿from passivbot import Passivbot, logging
 from uuid import uuid4
 import ccxt.pro as ccxt_pro
 import ccxt.async_support as ccxt_async
@@ -420,3 +420,4 @@ class BybitBot(Passivbot):
             since = fetched[-1][0]
         all_fetched_d = {x[0]: x for x in all_fetched}
         return sorted(all_fetched_d.values(), key=lambda x: x[0])
+

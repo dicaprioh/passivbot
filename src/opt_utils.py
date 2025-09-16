@@ -1,4 +1,4 @@
-import json
+﻿import json
 import logging
 import math
 import msgpack
@@ -171,3 +171,4 @@ def round_floats(obj: Any, sig_digits: int = 6) -> Any:
         return [round_floats(v, sig_digits) for v in obj]
     else:
         return obj
+

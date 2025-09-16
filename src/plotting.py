@@ -1,10 +1,11 @@
-import json
+﻿import json
 import re
 import os
 
-import matplotlib.pyplot as plt
-import pandas as pd
-import numpy as np
+# Heavy libraries imported lazily inside functions to reduce import-time memory usage
+plt = None
+pd = None
+np = None
 import time
 from colorama import init, Fore
 from prettytable import PrettyTable
@@ -159,6 +160,18 @@ def dump_plots(
     n_parts: int = None,
     disable_plotting: bool = False,
 ):
+    # Lazy import heavy libs used only for plotting
+    global plt, pd, np
+    if plt is None:
+        import matplotlib.pyplot as _plt
+        plt = _plt
+    if pd is None:
+        import pandas as _pd
+        pd = _pd
+    if np is None:
+        import numpy as _np
+        np = _np
+
     init(autoreset=True)
     plt.rcParams["figure.figsize"] = [29, 18]
     try:
@@ -273,6 +286,10 @@ def dump_plots(
 def plot_fills(df, fdf_, side: int = 0, plot_whole_df: bool = False, title=""):
     if fdf_.empty:
         return
+    global plt
+    if plt is None:
+        import matplotlib.pyplot as _plt
+        plt = _plt
     plt.clf()
     fdf = fdf_.set_index("timestamp") if fdf_.index.name != "timestamp" else fdf_
     dfc = df  # .iloc[::max(1, int(len(df) * 0.00001))]
@@ -577,3 +594,4 @@ def add_metrics_to_fdf(fdf):
         lambda x: pbr.calc_pprice_diff_int(0 if "long" in x.type else 1, x.pprice, x.price), axis=1
     )
     return fdf
+

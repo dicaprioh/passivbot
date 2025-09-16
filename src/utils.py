@@ -1,4 +1,4 @@
-import re
+﻿import re
 import json
 import ccxt.async_support as ccxt
 import os
@@ -502,11 +502,11 @@ async def format_approved_ignored_coins(config, exchanges: [str]):
 
 def normalize_coins_source(src):
     """
-    Always return: {'long': [symbols…], 'short': [symbols…]}
-    – Handles:
-        • direct coin lists or comma-separated strings
-        • lists/tuples containing paths or strings
-        • dicts with 'long' / 'short' keys whose values may themselves
+    Always return: {'long': [symbols??, 'short': [symbols??}
+    ??Handles:
+        ??direct coin lists or comma-separated strings
+        ??lists/tuples containing paths or strings
+        ??dicts with 'long' / 'short' keys whose values may themselves
           be strings, lists, or paths to external lists
     """
 
@@ -567,14 +567,14 @@ def normalize_coins_source(src):
     # --------------------------------------------------------------------- #
     src = _load_if_file(src)  # try to load *src* itself
 
-    # Case 1 – already a dict with 'long' & 'short' keys
+    # Case 1 ??already a dict with 'long' & 'short' keys
     if isinstance(src, dict) and sorted(src.keys()) == ["long", "short"]:
         return {
             "long": _normalize_side(src.get("long", []), "long"),
             "short": _normalize_side(src.get("short", []), "short"),
         }
 
-    # Case 2 – anything else is treated the same for both sides
+    # Case 2 ??anything else is treated the same for both sides
     return {
         "long": _normalize_side(src, "long"),
         "short": _normalize_side(src, "short"),
@@ -619,3 +619,4 @@ def read_external_coins_lists(filepath) -> dict:
         # Split by newline, comma, and/or space, and filter out empty strings
         items = [item.strip() for item in content.replace(",", " ").split() if item.strip()]
     return {"long": items, "short": items}
+

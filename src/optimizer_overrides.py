@@ -1,4 +1,4 @@
-def optimizer_overrides(overrides_list, config, pside):
+﻿def optimizer_overrides(overrides_list, config, pside):
     if not overrides_list:
         # No overrides to apply
         return config
@@ -21,3 +21,4 @@ def optimizer_overrides(overrides_list, config, pside):
             return config
 
     return config
+

@@ -1,4 +1,4 @@
-from passivbot import Passivbot, logging
+﻿from passivbot import Passivbot, logging
 from uuid import uuid4
 import ccxt.pro as ccxt_pro
 import ccxt.async_support as ccxt_async
@@ -383,3 +383,4 @@ class BitgetBot(Passivbot):
     def format_custom_id_single(self, order_type_id: int) -> str:
         formatted = super().format_custom_id_single(order_type_id)
         return (self.broker_code + "#" + formatted)[: self.custom_id_max_length]
+

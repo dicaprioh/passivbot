@@ -1,4 +1,4 @@
-import collections
+﻿import collections
 import datetime
 import math
 
@@ -327,7 +327,7 @@ def create_positions(fills: pd.DataFrame, long: bool):
                 color="#0b611c",
                 formatter=JsCode(
                     """function (params) {
-                                return '▲'+params.value[2];
+                                return '??+params.value[2];
                                }
                            """
                 ),
@@ -362,7 +362,7 @@ def create_positions(fills: pd.DataFrame, long: bool):
                 color="#610b0b",
                 formatter=JsCode(
                     """function (params) {
-                                return '▼' + params.value[2];
+                                return '?? + params.value[2];
                                }
                            """
                 ),
@@ -383,3 +383,4 @@ def create_positions(fills: pd.DataFrame, long: bool):
     )
 
     return entries, profits, losses
+

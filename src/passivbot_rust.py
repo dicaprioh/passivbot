@@ -1,4 +1,4 @@
-"""
+﻿"""
 Pure-Python fallback shim for passivbot_rust.
 Only minimal functions required for live run are implemented.
 This is NOT performance-optimized and is intended for development/debug use.
@@ -130,3 +130,4 @@ def calc_min_entry_qty_py(min_qty: float, min_cost: float, price: float, qty_ste
         return max(qty_step, round_up(target_qty, qty_step)) if qty_step else target_qty
     except Exception:
         return min_qty or 0.0
+

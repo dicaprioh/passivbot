@@ -6,6 +6,40 @@
 
 v7.3.21
 
+## 🚀 Quick Start
+
+### For End Users (Recommended)
+```batch
+# Windows: Double-click to start
+start_passivbot_silent.vbs
+
+# Or use the menu-driven launcher
+start_passivbot.bat
+```
+
+### For Developers
+```batch
+# Start in background mode with logging
+start_background_services.bat
+
+# Check service status
+python check_services.py
+
+# Stop all services
+stop_background_services.bat
+```
+
+### Web Interface Access
+- 🎮 **Service Manager**: http://localhost:8500
+- 🤖 **Main Application**: http://localhost:8501
+- ⚙️ **System Settings**: http://localhost:8522
+- 💼 **Investment Config**: http://localhost:8523
+- 🎯 **Symbol Manager**: http://localhost:8532
+
+📖 **Complete Guide**: See [STARTUP_GUIDE.md](STARTUP_GUIDE.md) for detailed instructions.
+
+---
+
 
 ## Overview
 

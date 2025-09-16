@@ -1,4 +1,4 @@
-from passivbot import Passivbot, logging, get_function_name
+﻿from passivbot import Passivbot, logging, get_function_name
 from uuid import uuid4
 import ccxt.pro as ccxt_pro
 import ccxt.async_support as ccxt_async
@@ -130,7 +130,7 @@ class HyperliquidBot(Passivbot):
             traceback.print_exc()
             return False
 
-    async def fetch_positions(self) -> ([dict], float):
+    async def fetch_positions(self) -> tuple[list[dict], float]:
         info = None
         try:
             info = await self.cca.fetch_balance()
@@ -318,7 +318,7 @@ class HyperliquidBot(Passivbot):
             traceback.print_exc()
             return {}
 
-    async def execute_orders(self, orders: [dict]) -> [dict]:
+    async def execute_orders(self, orders: list[dict]) -> list[dict]:
         return await self.execute_multiple(orders, "execute_order")
 
     def did_create_order(self, executed) -> bool:
@@ -438,3 +438,4 @@ class HyperliquidBot(Passivbot):
     def format_custom_id_single(self, order_type_id: int) -> str:
         formatted = super().format_custom_id_single(order_type_id)
         return (formatted)[: self.custom_id_max_length]
+

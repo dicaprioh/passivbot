@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 
 if sys.platform.startswith("win"):
@@ -98,7 +98,7 @@ def enforce_bounds(
         sig_digits: int
 
     Returns
-        List[float]  – clamped copy (original is *not* modified)
+        List[float]  ??clamped copy (original is *not* modified)
     """
     assert len(values) == len(bounds), "values/bounds length mismatch"
     rounded = values if sig_digits is None else round_floats(values, sig_digits)
@@ -1015,7 +1015,7 @@ async def main():
             args=(results_queue, results_dir, sig_digits, flush_interval),
             kwargs={
                 "compress": config["optimize"]["compress_results_file"],
-                "write_all_results": config["optimize"].get("write_all_results", True),  # ← new
+                "write_all_results": config["optimize"].get("write_all_results", True),  # ??new
             },
         )
         writer_process.start()
@@ -1195,3 +1195,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+

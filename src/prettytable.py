@@ -1,4 +1,4 @@
-# Minimal shim for prettytable used by passivbot when the real package isn't installed.
+﻿# Minimal shim for prettytable used by passivbot when the real package isn't installed.
 # Provides PrettyTable with get_string / add_row used in the codebase.
 class PrettyTable:
     def __init__(self, field_names=None):
@@ -21,3 +21,4 @@ class PrettyTable:
 
     def __str__(self):
         return self.get_string()
+

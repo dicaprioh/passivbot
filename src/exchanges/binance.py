@@ -1,4 +1,4 @@
-from passivbot import Passivbot, logging
+﻿from passivbot import Passivbot, logging
 from uuid import uuid4
 import passivbot_rust as pbr
 
@@ -503,3 +503,4 @@ class BinanceBot(Passivbot):
     def format_custom_id_single(self, order_type_id: int) -> str:
         formatted = super().format_custom_id_single(order_type_id)
         return ("x-" + self.broker_code + formatted)[: self.custom_id_max_length]
+

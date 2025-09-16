@@ -1,1 +1,1 @@
-{"status": "initialized", "balance": {}, "positions": {}, "orders": {}}
+{"balance": 1e-12, "positions": {}, "orders": {}, "status": "started", "last_config": "c:\\Users\\dicap\\Github\\passivbot\\ui/uploaded_config.json", "pid": 31096, "mode": "paper"}
