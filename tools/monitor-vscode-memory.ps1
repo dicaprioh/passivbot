@@ -20,7 +20,8 @@ while ((Get-Date) -lt $end) {
             $cpu = "N/A"
             "$((Get-Date).ToString('o')),$($p.ProcessName),$($p.Id),$ws,$pm,$cpu" | Out-File -FilePath $OutFile -Append -Encoding utf8
         }
-    } else {
+    }
+    else {
         "$((Get-Date).ToString('o')),NoProcess,0,0,0,0" | Out-File -FilePath $OutFile -Append -Encoding utf8
     }
     Start-Sleep -Seconds $IntervalSeconds

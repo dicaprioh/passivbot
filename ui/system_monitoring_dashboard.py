@@ -43,78 +43,81 @@ st.set_page_config(
 if 'monitor' not in st.session_state:
     st.session_state.monitor = SystemMonitor()
 
+monitor = st.session_state.monitor
+
+# ?ㅻ뜑
+st.markdown("""
+<div style='background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%); padding: 2rem; border-radius: 10px; margin-bottom: 2rem;'>
+    <h1 style='color: white; margin: 0; font-size: 2.5rem;'>?뵇 ?쒖뒪??紐⑤땲?곕쭅 ?쇳꽣</h1>
+    <p style='color: #bfdbfe; margin: 0.5rem 0 0 0; font-size: 1.2rem;'>PassivBot ?쒕퉬???곹깭 媛먯떆 諛??먮룞 蹂듦뎄</p>
+</div>
+""", unsafe_allow_html=True)
+
+# ?ъ씠?쒕컮 而⑦듃濡?
 with st.sidebar:
     st.markdown("""
     <div style='background: #f1f5f9; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;'>
-        <h3 style='color: #1e293b; margin: 0;'>Monitoring Controls</h3>
+        <h3 style='color: #1e293b; margin: 0;'>?럾截??쒖뒪???쒖뼱</h3>
     </div>
     """, unsafe_allow_html=True)
-
-    # Monitoring control buttons
+    
+    # 紐⑤땲?곕쭅 ?쒖뼱
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("Start monitoring", use_container_width=True):
+        if st.button("?띰툘 紐⑤땲?곕쭅 ?쒖옉", use_container_width=True):
             if not monitor.monitoring:
                 monitor.start_monitoring()
-                st.success("Monitoring started")
+                st.success("紐⑤땲?곕쭅 ?쒖옉??)
                 st.rerun()
             else:
-                st.warning("Monitoring is already running")
-
+                st.warning("?대? 紐⑤땲?곕쭅 以?)
+    
     with col2:
-        if st.button("Stop monitoring", use_container_width=True):
+        if st.button("?뱄툘 紐⑤땲?곕쭅 以묒?", use_container_width=True):
             if monitor.monitoring:
                 monitor.stop_monitoring()
-                st.success("Monitoring stopped")
+                st.success("紐⑤땲?곕쭅 以묒???)
                 st.rerun()
             else:
-                st.warning("Monitoring is not running")
-
+                st.warning("紐⑤땲?곕쭅???ㅽ뻾?섏? ?딆쓬")
+    
     st.markdown("---")
-
-    st.markdown("### Services")
-    if st.button("Start all services", use_container_width=True):
-        with st.spinner("Starting services..."):
+    
+    # ?쒕퉬???쇨큵 ?쒖뼱
+    st.markdown("### ?? ?쒕퉬???쒖뼱")
+    
+    if st.button("?윟 紐⑤뱺 ?쒕퉬???쒖옉", use_container_width=True):
+        with st.spinner("紐⑤뱺 ?쒕퉬???쒖옉 以?.."):
             monitor.start_all_services()
-        st.success("All services started")
+        st.success("紐⑤뱺 ?쒕퉬???쒖옉 紐낅졊 ?꾩넚??)
         time.sleep(3)
         st.rerun()
-
-    if st.button("Stop all services", use_container_width=True):
-        with st.spinner("Stopping services..."):
+    
+    if st.button("?뵶 紐⑤뱺 ?쒕퉬??以묒?", use_container_width=True):
+        with st.spinner("紐⑤뱺 ?쒕퉬??以묒? 以?.."):
             monitor.stop_all_services()
-        st.success("All services stopped")
+        st.success("紐⑤뱺 ?쒕퉬??以묒???)
         time.sleep(2)
         st.rerun()
-
+    
     st.markdown("---")
-
-    # Settings
-    st.markdown("### Monitoring settings")
+    
+    # ?ㅼ젙
+    st.markdown("### ?숋툘 紐⑤땲?곕쭅 ?ㅼ젙")
+    
     _new_interval = st.session_state.get('new_interval', monitor.check_interval)
     _new_interval = _coerce_number(_new_interval, default=monitor.check_interval, to_type=int)
     new_interval = st.number_input(
-        "Check interval (sec)", 
+        "泥댄겕 媛꾧꺽 (珥?", 
         value=_new_interval, 
         min_value=10, 
         max_value=300, 
         step=10
     )
-
+    
     _new_max_failures = st.session_state.get('new_max_failures', monitor.max_failures)
     _new_max_failures = _coerce_number(_new_max_failures, default=monitor.max_failures, to_type=int)
     new_max_failures = st.number_input(
-        "Max consecutive failures", 
-        value=_new_max_failures, 
-        min_value=1, 
-        max_value=10, 
-        step=1
-    )
-
-    if st.button("Apply settings"):
-        monitor.check_interval = new_interval
-        monitor.max_failures = new_max_failures
-        st.success("Settings applied")
         "理쒕? ?ㅽ뙣 ?잛닔", 
         value=_new_max_failures, 
         min_value=1, 
@@ -122,10 +125,10 @@ with st.sidebar:
         step=1
     )
     
-    if st.button("Apply settings"):
+    if st.button("?ㅼ젙 ?곸슜"):
         monitor.check_interval = new_interval
         monitor.max_failures = new_max_failures
-        st.success("Settings applied")
+        st.success("?ㅼ젙???곸슜?섏뿀?듬땲??)
 
 # 硫붿씤 ??쒕낫??
 status = monitor.get_status()
@@ -134,10 +137,10 @@ status = monitor.get_status()
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    monitoring_status = "Running" if status["monitoring"] else "Stopped"
+    monitoring_status = "?윟 ?ㅽ뻾 以? if status["monitoring"] else "?뵶 以묒???
     st.markdown(f"""
     <div style='background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 1rem; border-radius: 10px; color: white;'>
-    <h3 style='margin: 0; font-size: 1.2rem;'>Monitoring status</h3>
+        <h3 style='margin: 0; font-size: 1.2rem;'>紐⑤땲?곕쭅 ?곹깭</h3>
         <p style='margin: 0.5rem 0 0 0; font-size: 1.1rem;'>{monitoring_status}</p>
     </div>
     """, unsafe_allow_html=True)
@@ -147,7 +150,7 @@ with col2:
     total_services = len(status["services"])
     st.markdown(f"""
     <div style='background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); padding: 1rem; border-radius: 10px; color: white;'>
-    <h3 style='margin: 0; font-size: 1.2rem;'>Services</h3>
+        <h3 style='margin: 0; font-size: 1.2rem;'>?쒕퉬???곹깭</h3>
         <p style='margin: 0.5rem 0 0 0; font-size: 1.1rem;'>{healthy_services}/{total_services} ?뺤긽</p>
     </div>
     """, unsafe_allow_html=True)
@@ -157,7 +160,7 @@ with col3:
     cpu_color = "#ef4444" if cpu_percent > 80 else "#f59e0b" if cpu_percent > 60 else "#10b981"
     st.markdown(f"""
     <div style='background: linear-gradient(135deg, {cpu_color} 0%, {cpu_color}cc 100%); padding: 1rem; border-radius: 10px; color: white;'>
-    <h3 style='margin: 0; font-size: 1.2rem;'>CPU usage</h3>
+        <h3 style='margin: 0; font-size: 1.2rem;'>CPU ?ъ슜瑜?/h3>
         <p style='margin: 0.5rem 0 0 0; font-size: 1.1rem;'>{cpu_percent:.1f}%</p>
     </div>
     """, unsafe_allow_html=True)
@@ -167,7 +170,7 @@ with col4:
     memory_color = "#ef4444" if memory_percent > 80 else "#f59e0b" if memory_percent > 60 else "#10b981"
     st.markdown(f"""
     <div style='background: linear-gradient(135deg, {memory_color} 0%, {memory_color}cc 100%); padding: 1rem; border-radius: 10px; color: white;'>
-    <h3 style='margin: 0; font-size: 1.2rem;'>Memory usage</h3>
+        <h3 style='margin: 0; font-size: 1.2rem;'>硫붾え由??ъ슜瑜?/h3>
         <p style='margin: 0.5rem 0 0 0; font-size: 1.1rem;'>{memory_percent:.1f}%</p>
     </div>
     """, unsafe_allow_html=True)
@@ -181,16 +184,16 @@ for service_name, service_info in status["services"].items():
     with st.expander(f"?뵩 {service_info['name']} (?ы듃: {service_info['port']})", expanded=not service_info['healthy']):
         col1, col2, col3 = st.columns([2, 2, 1])
         
-            with col1:
-                # Service health
-                if service_info['healthy']:
-                    st.success(f"Healthy: {service_info['status']}")
-                else:
-                    st.error(f"Unhealthy: {service_info['status']}")
+        with col1:
+            # ?곹깭 ?쒖떆
+            if service_info['healthy']:
+                st.success(f"???뺤긽: {service_info['status']}")
+            else:
+                st.error(f"???ㅻ쪟: {service_info['status']}")
             
-            # Failure count
+            # ?ㅽ뙣 ?잛닔
             if service_info['failure_count'] > 0:
-                st.warning(f"Consecutive failures: {service_info['failure_count']}")
+                st.warning(f"?좑툘 ?곗냽 ?ㅽ뙣 ?잛닔: {service_info['failure_count']}")
         
         with col2:
             # ??꾩뒪?ы봽 ?뺣낫

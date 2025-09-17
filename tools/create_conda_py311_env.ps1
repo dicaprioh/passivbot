@@ -8,7 +8,8 @@ Write-Host "== Creating conda env: $envName (Python $pythonVersion) ==`n"
 # Ensure conda is available
 try {
     & conda --version > $null 2>&1
-} catch {
+}
+catch {
     Write-Host "conda not found in PATH. Please install Anaconda/Miniconda or run 'conda init powershell' and restart shell." -ForegroundColor Red
     exit 1
 }
@@ -23,7 +24,8 @@ $hook = & conda 'shell.powershell' 'hook' 2>$null
 if ($LASTEXITCODE -eq 0 -and $hook) {
     Invoke-Expression $hook
     conda activate $envName
-} else {
+}
+else {
     Write-Host "Could not run conda shell hook. Try: conda init powershell; restart shell; then run this script again." -ForegroundColor Yellow
     Write-Host "Attempting 'conda activate $envName' as fallback..."
     conda activate $envName
@@ -44,7 +46,8 @@ if (Test-Path "requirements.txt") {
     Write-Host "Installing Python requirements via pip (may build some packages if wheels not available)..."
     conda run -n $envName python -m pip install -r "requirements.txt"
     if ($LASTEXITCODE -ne 0) { Write-Host "pip install -r requirements.txt completed with errors" -ForegroundColor Yellow }
-} else {
+}
+else {
     Write-Host "requirements.txt not found in repository root; skipping pip install." -ForegroundColor Yellow
 }
 
@@ -53,11 +56,11 @@ conda run -n $envName python - <<'PY'
 import sys
 print('PYTHON:', sys.executable)
 try:
-    import numpy as np, pandas as pd
-    print('numpy', np.__version__, 'pandas', pd.__version__)
+import numpy as np, pandas as pd
+print('numpy', np.__version__, 'pandas', pd.__version__)
 except Exception as e:
-    print('Import error:', e)
-    raise
+print('Import error:', e)
+raise
 print('\nFirst sys.path entries:')
 print('\n'.join(sys.path[:5]))
 PY
